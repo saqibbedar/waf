@@ -1,0 +1,79 @@
+<%- include('partials/header', { title: "Admin" }) %>
+
+    <h1>Admin Panel</h1>
+
+    <% if (message) { %>
+        <p><b><%= message %></b></p>
+    <% } %>
+
+    <h3>Sync Data</h3>
+    <form action="/admin/sync" method="POST">
+        <button type="submit">Fetch latest data from ESPN</button>
+    </form>
+
+    <h3>Update Match Score (pushed live to scoreboard)</h3>
+    <form id="scoreForm">
+        <label>Match:</label>
+        <select name="id" required>
+            <% matches.forEach(m => { %>
+                <option value="<%= m._id %>"><%= m.name %> (<%= m.state %>)</option>
+            <% }) %>
+        </select>
+        <br><br>
+
+        <label>Team 1:</label>
+        <input type="text" name="team1" placeholder="IND" required>
+        <input type="text" name="score1" placeholder="150/3 (15 ov)" required>
+        <br><br>
+
+        <label>Team 2:</label>
+        <input type="text" name="team2" placeholder="NZ" required>
+        <input type="text" name="score2" placeholder="-">
+        <br><br>
+
+        <label>Status:</label>
+        <input type="text" name="status" placeholder="IND batting">
+        <br><br>
+
+        <button type="submit">Update Score</button>
+    </form>
+    <p id="scoreResult"></p>
+    <p><small>Note: ESPN matches are refreshed from ESPN every 30 seconds, so a manual score on an ESPN match lasts until the next refresh.</small></p>
+
+    <h3>Users</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+        <% users.forEach(u => { %>
+            <tr>
+                <td><%= u.name %></td>
+                <td><%= u.email %></td>
+                <td><%= u.role %></td>
+                <td><%= u.createdAt.toDateString() %></td>
+            </tr>
+        <% }) %>
+    </table>
+
+    <script>
+        document.getElementById("scoreForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(this).entries());
+            const body = {
+                state: "in",
+                status: data.status,
+                scores: [
+                    { team: data.team1, score: data.score1 },
+                    { team: data.team2, score: data.score2 || "-" },
+                ],
+            };
+            fetch(`/api/matches/${data.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+            })
+                .then((res) => res.json())
+                .then((data) => (document.getElementById("scoreResult").textContent = data.message))
+                .catch((err) => console.error(err));
+        });
+    </script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,60 @@
+<%- include('partials/header', { title: player.name }) %>
+
+    <h1><%= player.name %></h1>
+
+    <% if (player.image) { %>
+        <img src="<%= player.image %>" width="120" alt="<%= player.name %>">
+    <% } %>
+
+    <h3>Profile</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>Full Name</th><td><%= player.fullName || player.name %></td></tr>
+        <tr><th>Team</th><td><%= player.team?.name || "-" %></td></tr>
+        <tr><th>Role</th><td><%= player.role || "-" %></td></tr>
+        <tr><th>Captain</th><td><%= player.captain ? "Yes" : "No" %></td></tr>
+        <tr><th>Date of Birth</th><td><%= player.dateOfBirth || "-" %></td></tr>
+        <tr><th>Age</th><td><%= player.age || "-" %></td></tr>
+        <tr><th>Batting Style</th><td><%= player.battingStyle || "-" %></td></tr>
+        <tr><th>Bowling Style</th><td><%= player.bowlingStyle || "-" %></td></tr>
+    </table>
+
+    <h3>Performance in T20 World Cup Final</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Strike Rate</th></tr>
+        <tr>
+            <td><%= player.stats.runs %></td>
+            <td><%= player.stats.balls %></td>
+            <td><%= player.stats.fours %></td>
+            <td><%= player.stats.sixes %></td>
+            <td><%= player.stats.strikeRate %></td>
+        </tr>
+    </table>
+    <br>
+    <table border="1" cellpadding="5">
+        <tr><th>Overs</th><th>Wickets</th><th>Runs Conceded</th><th>Economy</th></tr>
+        <tr>
+            <td><%= player.stats.overs %></td>
+            <td><%= player.stats.wickets %></td>
+            <td><%= player.stats.conceded %></td>
+            <td><%= player.stats.economy %></td>
+        </tr>
+    </table>
+
+    <h3>AI Performance Analysis</h3>
+    <button onclick="analyse()">Analyse with AI</button>
+    <pre id="aiResult" style="white-space: pre-wrap;"></pre>
+
+    <p><a href="/teams">Back to Teams</a></p>
+
+    <script>
+        function analyse() {
+            const result = document.getElementById("aiResult");
+            result.textContent = "Analysing...";
+            fetch("/ai/players/<%= player._id %>/analysis", { method: "POST" })
+                .then((res) => res.json())
+                .then((data) => (result.textContent = data.text || data.message))
+                .catch((err) => (result.textContent = err.message));
+        }
+    </script>
+
+<%- include('partials/footer') %>

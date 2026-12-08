@@ -1,0 +1,37 @@
+<%- include('partials/header', { title: "Search Player" }) %>
+
+    <h1>Search Player</h1>
+
+    <form action="/players/search" method="GET">
+        <input type="text" name="name" value="<%= name %>" placeholder="Enter player name"
+            minlength="2" maxlength="50" pattern="[a-zA-Z .'\-]+" required>
+        <button type="submit">Search</button>
+    </form>
+
+    <% if (error) { %>
+        <p style="color: red;"><%= error %></p>
+    <% } %>
+
+    <% if (name && !error) { %>
+        <h3>Results for "<%= name %>"</h3>
+        <% if (players.length === 0) { %>
+            <p>No player found.</p>
+        <% } else { %>
+            <table border="1" cellpadding="5">
+                <thead>
+                    <tr><th>Player</th><th>Team</th><th>Role</th></tr>
+                </thead>
+                <tbody>
+                    <% players.forEach(p => { %>
+                        <tr>
+                            <td><a href="/players/<%= p._id %>"><%= p.name %></a></td>
+                            <td><%= p.team?.name || "-" %></td>
+                            <td><%= p.role %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        <% } %>
+    <% } %>
+
+<%- include('partials/footer') %>

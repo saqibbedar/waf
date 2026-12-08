@@ -1,0 +1,26 @@
+<% if (matches.length === 0) { %>
+    <p>No matches found.</p>
+<% } else { %>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>Match</th>
+                <th>Series</th>
+                <th>Date</th>
+                <th>Score</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% matches.forEach(match => { %>
+                <tr>
+                    <td><%= match.name %></td>
+                    <td><%= match.series?.name || "-" %></td>
+                    <td><%= match.date ? match.date.toLocaleString() : "-" %></td>
+                    <td><%= match.scores.map(s => `${s.team} ${s.score}`).join(" vs ") %></td>
+                    <td><%= match.status %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+<% } %>

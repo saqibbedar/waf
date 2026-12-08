@@ -1,0 +1,36 @@
+<%- include('partials/header', { title: "Series" }) %>
+
+    <h1>Series Info</h1>
+
+    <% if (series.length === 0) { %>
+        <p>No series found.</p>
+    <% } else { %>
+        <table border="1" cellpadding="5">
+            <thead>
+                <tr>
+                    <th>Series</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Matches</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% series.forEach(item => { %>
+                    <tr>
+                        <td><%= item.name %></td>
+                        <td><%= item.startDate ? item.startDate.toDateString() : "-" %></td>
+                        <td><%= item.endDate ? item.endDate.toDateString() : "-" %></td>
+                        <td><%= item.matchCount %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <p>
+            <% if (page > 1) { %><a href="/series?page=<%= page - 1 %>">Previous</a><% } %>
+            Page <%= page %> of <%= totalPages %>
+            <% if (page < totalPages) { %><a href="/series?page=<%= page + 1 %>">Next</a><% } %>
+        </p>
+    <% } %>
+
+<%- include('partials/footer') %>

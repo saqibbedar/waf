@@ -1,0 +1,24 @@
+<nav>
+    <h2>Cricket Dashboard</h2>
+
+    <!-- urls -->
+    <div>
+        <% if (user) { %>
+            <a href="/">Home</a> |
+            <a href="/scoreboard">Scoreboard</a> |
+            <a href="/series">Series</a> |
+            <a href="/teams">Teams</a> |
+            <a href="/players/search">Search Player</a> |
+            <a href="/stats">Stats</a> |
+            <% if (user.role === "admin") { %>
+                <a href="/admin">Admin</a> |
+            <% } %>
+            Logged in as <b><%= user.name %></b> (<%= user.role %>)
+            <a href="/logout">Logout</a>
+        <% } else { %>
+            <a href="/login">Login</a> |
+            <a href="/register">Register</a>
+        <% } %>
+    </div>
+    <hr />
+</nav>

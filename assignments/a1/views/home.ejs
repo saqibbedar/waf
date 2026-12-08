@@ -1,0 +1,16 @@
+<%- include('partials/header', { title: "Home" }) %>
+
+    <h1>Recent Events</h1>
+
+    <h3>Live Matches</h3>
+    <%- include('partials/matchTable', { matches: live }) %>
+
+    <h3>Recent Results</h3>
+    <%- include('partials/matchTable', { matches: recent }) %>
+
+    <h3>Upcoming Matches</h3>
+    <%- include('partials/matchTable', { matches: upcoming }) %>
+
+    <p><a href="/scoreboard">Open detailed scoreboard</a></p>
+
+<%- include('partials/footer') %>

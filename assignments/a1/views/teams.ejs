@@ -1,0 +1,46 @@
+<%- include('partials/header', { title: "Teams" }) %>
+
+    <h1>ICC Men's T20 World Cup Final - Teams</h1>
+
+    <% if (final) { %>
+        <p>
+            <b><%= final.name %></b> - <%= final.venue %>, <%= final.date ? final.date.toDateString() : "" %><br>
+            <%= final.scores.map(s => `${s.team} ${s.score}`).join(" vs ") %><br>
+            Result: <b><%= final.status %></b>
+        </p>
+    <% } %>
+
+    <% if (teams.length === 0) { %>
+        <p>No team data yet. Data is fetched from ESPN on first start, please refresh in a moment.</p>
+    <% } %>
+
+    <% teams.forEach(team => { %>
+        <h2><%= team.name %> (<%= team.abbreviation %>)</h2>
+        <table border="1" cellpadding="5">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th>Role</th>
+                    <th>Runs</th>
+                    <th>Wickets</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% team.players.forEach((p, i) => { %>
+                    <tr>
+                        <td><%= i + 1 %></td>
+                        <td>
+                            <a href="/players/<%= p._id %>"><%= p.name %></a>
+                            <%= p.captain ? "(c)" : "" %>
+                        </td>
+                        <td><%= p.role %></td>
+                        <td><%= p.stats?.runs ?? 0 %></td>
+                        <td><%= p.stats?.wickets ?? 0 %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% }) %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,84 @@
+<%- include('partials/header', { title: "Scoreboard" }) %>
+
+    <h1>Scoreboard</h1>
+    <p>Scores update automatically without reloading the page. Last update: <b id="lastUpdate">-</b></p>
+
+    <% if (matches.length === 0) { %>
+        <p>No matches found.</p>
+    <% } else { %>
+        <table border="1" cellpadding="5">
+            <thead>
+                <tr>
+                    <th>Match</th>
+                    <th>Series</th>
+                    <th>Format</th>
+                    <th>Venue</th>
+                    <th>Date</th>
+                    <th>State</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>AI</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% matches.forEach(match => { %>
+                    <tr id="match-<%= match._id %>">
+                        <td><%= match.name %></td>
+                        <td><%= match.series?.name || "-" %></td>
+                        <td><%= match.format %></td>
+                        <td><%= match.venue %></td>
+                        <td><%= match.date ? match.date.toLocaleString() : "-" %></td>
+                        <td class="state"><%= match.state === "in" ? "LIVE" : match.state === "post" ? "Finished" : "Upcoming" %></td>
+                        <td class="score">
+                            <% match.scores.forEach(s => { %>
+                                <%= s.team %>: <%= s.score %><br>
+                            <% }) %>
+                        </td>
+                        <td class="status"><%= match.status %></td>
+                        <td><button onclick="summary('<%= match._id %>')">AI Summary</button></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <h3>AI Match Summary</h3>
+    <pre id="aiResult" style="white-space: pre-wrap;">Click "AI Summary" on any match.</pre>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const states = { in: "LIVE", post: "Finished", pre: "Upcoming" };
+
+        // escape text before putting it inside html
+        function safe(text) {
+            const div = document.createElement("div");
+            div.textContent = text ?? "";
+            return div.innerHTML;
+        }
+
+        // real-time scores from server
+        const socket = io();
+        socket.on("scores", (matches) => {
+            matches.forEach((match) => {
+                const row = document.getElementById("match-" + match._id);
+                if (!row) return;
+                row.querySelector(".state").textContent = states[match.state];
+                row.querySelector(".status").textContent = match.status;
+                row.querySelector(".score").innerHTML = match.scores
+                    .map((s) => safe(s.team) + ": " + safe(s.score))
+                    .join("<br>");
+            });
+            document.getElementById("lastUpdate").textContent = new Date().toLocaleTimeString();
+        });
+
+        function summary(id) {
+            const result = document.getElementById("aiResult");
+            result.textContent = "Generating summary...";
+            fetch(`/ai/matches/${id}/summary`, { method: "POST" })
+                .then((res) => res.json())
+                .then((data) => (result.textContent = data.text || data.message))
+                .catch((err) => (result.textContent = err.message));
+        }
+    </script>
+
+<%- include('partials/footer') %>

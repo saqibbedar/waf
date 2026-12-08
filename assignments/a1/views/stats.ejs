@@ -1,0 +1,67 @@
+<%- include('partials/header', { title: "Stats" }) %>
+
+    <h1>Statistics (MongoDB Aggregation)</h1>
+
+    <h3>Top Run Scorers - T20 World Cup Final</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>Player</th><th>Team</th><th>Runs</th><th>Balls</th><th>Strike Rate</th></tr>
+        <% topBatters.forEach(p => { %>
+            <tr>
+                <td><a href="/players/<%= p._id %>"><%= p.name %></a></td>
+                <td><%= p.team %></td>
+                <td><%= p.runs %></td>
+                <td><%= p.balls %></td>
+                <td><%= p.strikeRate %></td>
+            </tr>
+        <% }) %>
+    </table>
+
+    <h3>Top Wicket Takers - T20 World Cup Final</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>Player</th><th>Team</th><th>Wickets</th><th>Overs</th><th>Economy</th></tr>
+        <% topBowlers.forEach(p => { %>
+            <tr>
+                <td><a href="/players/<%= p._id %>"><%= p.name %></a></td>
+                <td><%= p.team %></td>
+                <td><%= p.wickets %></td>
+                <td><%= p.overs %></td>
+                <td><%= p.economy %></td>
+            </tr>
+        <% }) %>
+    </table>
+
+    <h3>Team Totals</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>Team</th><th>Players</th><th>Runs</th><th>4s</th><th>6s</th><th>Wickets</th></tr>
+        <% teamTotals.forEach(t => { %>
+            <tr>
+                <td><%= t.team.name %></td>
+                <td><%= t.players %></td>
+                <td><%= t.runs %></td>
+                <td><%= t.fours %></td>
+                <td><%= t.sixes %></td>
+                <td><%= t.wickets %></td>
+            </tr>
+        <% }) %>
+    </table>
+
+    <h3>Matches by State</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>State</th><th>Matches</th></tr>
+        <% matchesByState.forEach(m => { %>
+            <tr>
+                <td><%= m._id === "in" ? "Live" : m._id === "post" ? "Finished" : "Upcoming" %></td>
+                <td><%= m.count %></td>
+            </tr>
+        <% }) %>
+    </table>
+
+    <h3>Matches by Format</h3>
+    <table border="1" cellpadding="5">
+        <tr><th>Format</th><th>Matches</th></tr>
+        <% matchesByFormat.forEach(m => { %>
+            <tr><td><%= m._id || "-" %></td><td><%= m.count %></td></tr>
+        <% }) %>
+    </table>
+
+<%- include('partials/footer') %>
